@@ -525,13 +525,16 @@ class OrderController {
       }
 
       const receiptSettings = await ReceiptRepository.getByRestaurantId(restaurantId);
+      const effectiveSettings = req.query.format
+        ? { ...receiptSettings, receipt_format: req.query.format }
+        : receiptSettings;
       const restaurantInfo = await SuperAdminRepository.getRestaurantById(restaurantId);
 
       const pdfBuffer = await PdfReceiptService.generate(
         orderData.order,
         orderData.items,
         restaurantInfo || { name: req.user.restaurant_name || 'Retail POS' },
-        receiptSettings
+        effectiveSettings
       );
 
       res.setHeader('Content-Type', 'application/pdf');

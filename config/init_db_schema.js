@@ -209,6 +209,10 @@ async function initDBSchema() {
         show_payment_details TINYINT(1) DEFAULT 1,
         show_footer_notes TINYINT(1) DEFAULT 1,
         show_mrp_savings TINYINT(1) DEFAULT 1,
+        receipt_format VARCHAR(32) NOT NULL DEFAULT 'standard',
+        show_address TINYINT(1) NOT NULL DEFAULT 1,
+        show_thank_you TINYINT(1) NOT NULL DEFAULT 0,
+        show_gst_summary TINYINT(1) NOT NULL DEFAULT 0,
         kot_header VARCHAR(100) DEFAULT 'KITCHEN ORDER TICKET',
         kitchen_name VARCHAR(100) DEFAULT 'Main Kitchen',
         kot_footer_note VARCHAR(255) DEFAULT 'Prepare with priority',
@@ -236,10 +240,21 @@ async function initDBSchema() {
       await pool.query('ALTER TABLE order_items ADD COLUMN mrp DECIMAL(10,2) DEFAULT NULL');
     } catch (err) {}
 
-    // Ensure receipt_settings table has show_mrp_savings
+    // Ensure receipt_settings table has show_mrp_savings and receipt_format options
     try {
       await pool.query('ALTER TABLE receipt_settings ADD COLUMN show_mrp_savings TINYINT(1) DEFAULT 1');
     } catch (err) {}
+    const receiptFormatCols = [
+      { name: 'receipt_format', spec: "VARCHAR(32) NOT NULL DEFAULT 'standard'" },
+      { name: 'show_address', spec: 'TINYINT(1) NOT NULL DEFAULT 1' },
+      { name: 'show_thank_you', spec: 'TINYINT(1) NOT NULL DEFAULT 0' },
+      { name: 'show_gst_summary', spec: 'TINYINT(1) NOT NULL DEFAULT 0' }
+    ];
+    for (const col of receiptFormatCols) {
+      try {
+        await pool.query(`ALTER TABLE receipt_settings ADD COLUMN ${col.name} ${col.spec}`);
+      } catch (err) {}
+    }
 
     // 8. Ensure audit_logs table exists
     await pool.query(`
