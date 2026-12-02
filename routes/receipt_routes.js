@@ -90,7 +90,13 @@ router.post('/test-print', authenticateToken, authorizeRoles('admin', 'manager',
     ];
 
     const restaurant = (await SuperAdminRepository.getRestaurantById(restaurantId)) || { name: req.user.restaurant_name || 'RESTAURANT POS' };
-    const receiptSettings = await ReceiptRepository.getByRestaurantId(restaurantId);
+    const storedSettings = await ReceiptRepository.getByRestaurantId(restaurantId);
+    const bodyOverrides = (req.body.settings && typeof req.body.settings === 'object') ? req.body.settings : {};
+    const receiptSettings = {
+      ...storedSettings,
+      ...bodyOverrides,
+      ...(req.body.receipt_format ? { receipt_format: req.body.receipt_format } : {})
+    };
 
     const results = [];
     const errors = [];

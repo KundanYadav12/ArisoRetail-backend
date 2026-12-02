@@ -7,6 +7,32 @@ class PdfReceiptService {
    * Generates a receipt as a PDF buffer
    */
   static async generate(order, items, restaurant, settings = {}) {
+    if ((settings?.receipt_format || 'standard') === 'compact_mrp') {
+      const sharp = require('sharp');
+      const { buildCompactReceiptSvg } = require('./compact_receipt_renderer');
+      const is58mm = settings.paper_size === '58mm';
+      const { svg, width, height } = buildCompactReceiptSvg(order, items, restaurant, settings, is58mm);
+      const pngBuffer = await sharp(Buffer.from(svg)).png().toBuffer();
+      const pageWidth = is58mm ? 164 : 226;
+      const pageHeight = Math.max(120, Math.round((height / width) * pageWidth) + 16);
+
+      return new Promise((resolve, reject) => {
+        try {
+          const doc = new PDFDocument({
+            size: [pageWidth, pageHeight],
+            margins: { top: 8, bottom: 8, left: 4, right: 4 }
+          });
+          const buffers = [];
+          doc.on('data', buffers.push.bind(buffers));
+          doc.on('end', () => resolve(Buffer.concat(buffers)));
+          doc.image(pngBuffer, 4, 8, { width: pageWidth - 8 });
+          doc.end();
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
     return new Promise(async (resolve, reject) => {
       try {
         const is58mm = settings.paper_size === '58mm';
