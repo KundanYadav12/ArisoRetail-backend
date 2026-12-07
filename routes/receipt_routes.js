@@ -48,11 +48,22 @@ router.get('/', authenticateToken, async (req, res) => {
   }
 });
 
+const ALLOWED_RECEIPT_FORMATS = ['standard', 'compact_mrp'];
+
 // POST /api/settings/receipt - Update settings (Admin/Manager only)
 router.post('/', authenticateToken, authorizeRoles('admin', 'manager', 'super_admin', 'superadmin'), async (req, res) => {
   try {
     const restaurantId = req.user.restaurant_id;
     if (!restaurantId) return res.status(403).json({ error: 'No restaurant tenant mapped to this account.' });
+
+    if (req.body.receipt_format !== undefined && req.body.receipt_format !== null) {
+      if (!ALLOWED_RECEIPT_FORMATS.includes(req.body.receipt_format)) {
+        return res.status(400).json({
+          error: `Invalid receipt_format "${req.body.receipt_format}". Allowed values: ${ALLOWED_RECEIPT_FORMATS.join(', ')}.`
+        });
+      }
+    }
+
     const updatedSettings = await ReceiptRepository.update(restaurantId, req.body);
     return res.json({ message: 'Receipt & KOT settings updated successfully.', settings: updatedSettings });
   } catch (err) {
