@@ -1287,6 +1287,11 @@ Write-Output $res
     const paperWidth = s.paper_size === '58mm' ? '58' : (printer ? printer.paper_width : '80');
     const cols = this.getWidthCols(paperWidth);
     const is58mm = cols === 32;
+
+    if ((s.receipt_format || 'standard') === 'compact_mrp') {
+      const { renderCompactReceiptEscPosRaster } = require('./compact_receipt_renderer');
+      return await renderCompactReceiptEscPosRaster(order, items, restaurant, s, is58mm);
+    }
     const divider = '-'.repeat(cols) + '\n';
     const doubleDivider = '='.repeat(cols) + '\n';
 

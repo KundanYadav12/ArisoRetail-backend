@@ -12,7 +12,14 @@ class ReceiptRepository {
     );
 
     if (rows.length > 0) {
-      return rows[0];
+      return {
+        ...rows[0],
+        receipt_format: rows[0].receipt_format || 'standard',
+        show_address: rows[0].show_address !== undefined && rows[0].show_address !== null ? rows[0].show_address : 1,
+        show_thank_you: rows[0].show_thank_you !== undefined && rows[0].show_thank_you !== null ? rows[0].show_thank_you : 0,
+        show_gst_summary: rows[0].show_gst_summary !== undefined && rows[0].show_gst_summary !== null ? rows[0].show_gst_summary : 0,
+        show_mrp_savings: rows[0].show_mrp_savings !== undefined && rows[0].show_mrp_savings !== null ? rows[0].show_mrp_savings : 1
+      };
     }
 
     // Fetch restaurant fallback details
@@ -140,7 +147,8 @@ class ReceiptRepository {
       'gst_number', 'fssai_number', 'logo_url', 'qr_code_url', 'header_message', 'footer_message',
       'thank_you_message', 'terms_conditions', 'paper_size', 'font_size', 'header_alignment',
       'show_logo', 'show_qr_code', 'show_customer_details', 'show_cashier_name',
-      'show_tax_details', 'show_payment_details', 'show_footer_notes',
+      'show_tax_details', 'show_payment_details', 'show_footer_notes', 'show_mrp_savings',
+      'receipt_format', 'show_address', 'show_thank_you', 'show_gst_summary',
       'kot_header', 'kitchen_name', 'kot_footer_note', 'show_kot_order_notes', 'show_kot_time',
       'gst_mode', 'default_gst_rate', 'print_stage1_mode', 'print_stage2_mode', 'allow_cashier_view_all_reports',
       'enable_whatsapp_receipt', 'whatsapp_business_phone', 'enable_stage2_popup', 'gst_enabled', 'enter_key_qty_popup', 'cart_position',

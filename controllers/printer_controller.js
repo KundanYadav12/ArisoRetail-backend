@@ -449,7 +449,7 @@ class PrinterController {
    * Directly print a completed Retail sale receipt or KOT over LAN thermal socket & Gateway Agent Queue
    */
   static async printReceipt(req, res) {
-    const { order, items, printer_id, payload_base64, print_type } = req.body;
+    const { order, items, printer_id, payload_base64, print_type, receipt_format } = req.body;
     const restaurantId = req.user?.restaurant_id || (order && order.restaurant_id) || 1;
 
     if (!order || !items || !Array.isArray(items)) {
@@ -492,7 +492,9 @@ class PrinterController {
       let targetIp = targetPrinter.ip_address;
       let targetPort = parseInt(targetPrinter.port || 9100, 10);
 
-      const receiptSettings = await ReceiptRepository.getSettings(restaurantId);
+      const storedSettings = await ReceiptRepository.getSettings(restaurantId);
+      const effectiveFormat = receipt_format || storedSettings?.receipt_format || 'standard';
+      const receiptSettings = { ...storedSettings, receipt_format: effectiveFormat };
       const restaurantInfo = {
         name: (req.user && req.user.restaurant_name) || (receiptSettings && receiptSettings.restaurant_name) || 'Ariso Retail',
         address: (receiptSettings && receiptSettings.address) || '',
@@ -544,6 +546,7 @@ class PrinterController {
         return res.json({
           success: true,
           job_id: jobId,
+          receipt_format: effectiveFormat,
           message: `${print_type === 'KOT' ? 'KOT' : 'Receipt'} printed over LAN to ${targetPrinter.name} (${targetIp}:${targetPort})`,
           printer: targetPrinter.name,
           details: printResult
