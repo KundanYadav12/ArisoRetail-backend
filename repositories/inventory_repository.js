@@ -18,6 +18,11 @@ class InventoryRepository {
         COALESCE(ws.total_current_stock, mi.current_stock, 0.000) as current_stock,
         COALESCE(ws.total_reserved_stock, mi.reserved_stock, 0.000) as reserved_stock,
         GREATEST(0, COALESCE(ws.total_current_stock, mi.current_stock, 0.000) - COALESCE(ws.total_reserved_stock, mi.reserved_stock, 0.000)) as available_stock,
+        CASE
+          WHEN (COALESCE(ws.total_current_stock, mi.current_stock, 0.000) - COALESCE(ws.total_reserved_stock, mi.reserved_stock, 0.000)) < 0
+          THEN ABS(COALESCE(ws.total_current_stock, mi.current_stock, 0.000) - COALESCE(ws.total_reserved_stock, mi.reserved_stock, 0.000))
+          ELSE 0
+        END as negative_stock,
         COALESCE(mi.low_stock_threshold, 10.000) as low_stock_threshold,
         COALESCE(mi.track_inventory, 1) as track_inventory,
         mi.barcode_image_url,
@@ -54,6 +59,8 @@ class InventoryRepository {
 
     if (status === 'out_of_stock') {
       query += ' AND GREATEST(0, COALESCE(ws.total_current_stock, mi.current_stock, 0) - COALESCE(ws.total_reserved_stock, mi.reserved_stock, 0)) <= 0';
+    } else if (status === 'negative_stock') {
+      query += ' AND (COALESCE(ws.total_current_stock, mi.current_stock, 0) - COALESCE(ws.total_reserved_stock, mi.reserved_stock, 0)) < 0';
     } else if (status === 'low_stock') {
       query += ' AND GREATEST(0, COALESCE(ws.total_current_stock, mi.current_stock, 0) - COALESCE(ws.total_reserved_stock, mi.reserved_stock, 0)) > 0 AND GREATEST(0, COALESCE(ws.total_current_stock, mi.current_stock, 0) - COALESCE(ws.total_reserved_stock, mi.reserved_stock, 0)) <= COALESCE(mi.low_stock_threshold, 10)';
     } else if (status === 'in_stock') {
@@ -70,7 +77,8 @@ class InventoryRepository {
         COUNT(mi.id) as total_items,
         SUM(CASE WHEN GREATEST(0, COALESCE(ws.total_current_stock, mi.current_stock, 0) - COALESCE(ws.total_reserved_stock, mi.reserved_stock, 0)) > COALESCE(mi.low_stock_threshold, 10) THEN 1 ELSE 0 END) as in_stock_count,
         SUM(CASE WHEN GREATEST(0, COALESCE(ws.total_current_stock, mi.current_stock, 0) - COALESCE(ws.total_reserved_stock, mi.reserved_stock, 0)) > 0 AND GREATEST(0, COALESCE(ws.total_current_stock, mi.current_stock, 0) - COALESCE(ws.total_reserved_stock, mi.reserved_stock, 0)) <= COALESCE(mi.low_stock_threshold, 10) THEN 1 ELSE 0 END) as low_stock_count,
-        SUM(CASE WHEN GREATEST(0, COALESCE(ws.total_current_stock, mi.current_stock, 0) - COALESCE(ws.total_reserved_stock, mi.reserved_stock, 0)) <= 0 THEN 1 ELSE 0 END) as out_of_stock_count
+        SUM(CASE WHEN GREATEST(0, COALESCE(ws.total_current_stock, mi.current_stock, 0) - COALESCE(ws.total_reserved_stock, mi.reserved_stock, 0)) <= 0 THEN 1 ELSE 0 END) as out_of_stock_count,
+        SUM(CASE WHEN (COALESCE(ws.total_current_stock, mi.current_stock, 0) - COALESCE(ws.total_reserved_stock, mi.reserved_stock, 0)) < 0 THEN 1 ELSE 0 END) as negative_stock_count
       FROM menu_items mi
       LEFT JOIN (
         SELECT menu_item_id, 

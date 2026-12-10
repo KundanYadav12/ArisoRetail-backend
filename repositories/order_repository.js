@@ -449,6 +449,20 @@ class OrderRepository {
           }
         }
 
+        // Check if store allows negative stock billing
+        let allowNegativeStock = Boolean(orderData.allow_negative_stock);
+        if (!allowNegativeStock) {
+          try {
+            const [rsRows] = await connection.execute(
+              'SELECT allow_negative_stock FROM receipt_settings WHERE restaurant_id = ? LIMIT 1',
+              [restaurantId]
+            );
+            if (rsRows.length > 0 && Number(rsRows[0].allow_negative_stock) === 1) {
+              allowNegativeStock = true;
+            }
+          } catch (_) {}
+        }
+
         // 4.2 Deterministic Sorted Stock Locking (Ascending ID order eliminates cross-transaction deadlocks)
         stockItemsToUpdate.sort((a, b) => a.menuItemId - b.menuItemId);
 
@@ -490,7 +504,7 @@ class OrderRepository {
                 }
               } else {
                 // Standard Completed Order: Deduct directly from physical current_stock
-                const newStock = Math.max(0, prevStock - soldQty);
+                const newStock = allowNegativeStock ? (prevStock - soldQty) : Math.max(0, prevStock - soldQty);
                 await connection.execute(
                   'UPDATE menu_items SET current_stock = ? WHERE id = ? AND restaurant_id = ?',
                   [newStock, menuItemId, restaurantId]
@@ -515,7 +529,8 @@ class OrderRepository {
                     referenceNumber: uniqueOrderNumber,
                     userId: cashier_id,
                     userName: cashier_name || 'POS Cashier',
-                    notes: `Sale Order #${uniqueOrderNumber}`
+                    notes: `Sale Order #${uniqueOrderNumber}`,
+                    allowNegativeStock
                   }).catch(txErr => console.warn('[Stock Transaction Warning]:', txErr.message));
                 }
               }

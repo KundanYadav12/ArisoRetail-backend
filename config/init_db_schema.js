@@ -232,28 +232,29 @@ async function initDBSchema() {
     for (const col of orderCols) {
       try {
         await pool.query(`ALTER TABLE orders ADD COLUMN ${col.name} ${col.spec}`);
-      } catch (err) {}
+      } catch (err) { }
     }
 
     // Ensure order_items table has mrp
     try {
       await pool.query('ALTER TABLE order_items ADD COLUMN mrp DECIMAL(10,2) DEFAULT NULL');
-    } catch (err) {}
+    } catch (err) { }
 
     // Ensure receipt_settings table has show_mrp_savings and receipt_format options
     try {
       await pool.query('ALTER TABLE receipt_settings ADD COLUMN show_mrp_savings TINYINT(1) DEFAULT 1');
-    } catch (err) {}
+    } catch (err) { }
     const receiptFormatCols = [
       { name: 'receipt_format', spec: "VARCHAR(32) NOT NULL DEFAULT 'standard'" },
       { name: 'show_address', spec: 'TINYINT(1) NOT NULL DEFAULT 1' },
       { name: 'show_thank_you', spec: 'TINYINT(1) NOT NULL DEFAULT 0' },
-      { name: 'show_gst_summary', spec: 'TINYINT(1) NOT NULL DEFAULT 0' }
+      { name: 'show_gst_summary', spec: 'TINYINT(1) NOT NULL DEFAULT 0' },
+      { name: 'allow_negative_stock', spec: 'TINYINT(1) NOT NULL DEFAULT 0' }
     ];
     for (const col of receiptFormatCols) {
       try {
         await pool.query(`ALTER TABLE receipt_settings ADD COLUMN ${col.name} ${col.spec}`);
-      } catch (err) {}
+      } catch (err) { }
     }
 
     // 7b. Ensure pos_key_bindings table exists
