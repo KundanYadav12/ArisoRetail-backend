@@ -3,6 +3,7 @@ const CategoryRepository = require('../repositories/category_repository');
 const MenuRepository = require('../repositories/menu_repository');
 const PrinterRepository = require('../repositories/printer_repository');
 const ReceiptRepository = require('../repositories/receipt_repository');
+const KeybindingsRepository = require('../repositories/keybindings_repository');
 const UserRepository = require('../repositories/user_repository');
 const pool = require('../config/db');
 
@@ -86,6 +87,7 @@ class SyncController {
       const menuItems = await MenuRepository.getAll(restaurantId);
       const printers = await PrinterRepository.getAll(restaurantId);
       const receiptSettings = await ReceiptRepository.getByRestaurantId(restaurantId);
+      const keyBindings = await KeybindingsRepository.getByRestaurantId(restaurantId);
       const users = await UserRepository.getUsersByRestaurant(restaurantId);
 
       return res.json({
@@ -93,6 +95,7 @@ class SyncController {
         menu_items: menuItems,
         printers,
         receipt_settings: receiptSettings,
+        key_bindings: keyBindings,
         users,
         timestamp: new Date()
       });

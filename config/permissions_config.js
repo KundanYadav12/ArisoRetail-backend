@@ -108,6 +108,12 @@ const ALL_SYSTEM_PERMISSIONS = [
     description: 'Store invoice headers, footer notes, terms, round-off, and numbering sequences'
   },
   {
+    key: 'manage_keybindings',
+    label: 'Manage Keyboard Shortcuts',
+    category: 'Catalog & Store Setup',
+    description: 'Configure POS keyboard shortcuts, quick-pay bindings, and presets'
+  },
+  {
     key: 'profile',
     label: 'Retail Store Profile',
     category: 'Catalog & Store Setup',

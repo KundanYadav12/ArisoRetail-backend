@@ -256,6 +256,31 @@ async function initDBSchema() {
       } catch (err) {}
     }
 
+    // 7b. Ensure pos_key_bindings table exists
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS pos_key_bindings (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        restaurant_id INT NOT NULL,
+        action_id VARCHAR(64) NOT NULL,
+        key_code VARCHAR(64) NOT NULL DEFAULT '',
+        key_label VARCHAR(64) NOT NULL DEFAULT '',
+        modifiers JSON DEFAULT NULL,
+        sequence JSON DEFAULT NULL,
+        context VARCHAR(16) NOT NULL DEFAULT 'pos',
+        payment_mode VARCHAR(24) DEFAULT NULL,
+        auto_complete TINYINT(1) NOT NULL DEFAULT 0,
+        print TINYINT(1) NOT NULL DEFAULT 1,
+        confirm TINYINT(1) NOT NULL DEFAULT 0,
+        enabled TINYINT(1) NOT NULL DEFAULT 1,
+        preset_name VARCHAR(32) NOT NULL DEFAULT 'classic',
+        separate_numpad_enter TINYINT(1) NOT NULL DEFAULT 0,
+        updated_by INT DEFAULT NULL,
+        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        UNIQUE KEY uq_rest_action (restaurant_id, action_id),
+        INDEX idx_rest_keybindings (restaurant_id)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+    `);
+
     // 8. Ensure audit_logs table exists
     await pool.query(`
       CREATE TABLE IF NOT EXISTS audit_logs (
