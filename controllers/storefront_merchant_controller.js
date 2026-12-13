@@ -37,6 +37,24 @@ class StorefrontMerchantController {
   }
 
   /**
+   * POST /api/merchant/store/upload-banner
+   */
+  static async uploadBanner(req, res) {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: 'No banner image file uploaded.' });
+      }
+      return res.json({
+        url: `/uploads/${req.file.filename}`,
+        filename: req.file.filename
+      });
+    } catch (err) {
+      console.error('[StorefrontMerchantController.uploadBanner Error]:', err);
+      return res.status(500).json({ error: err.message || 'Failed to upload banner image.' });
+    }
+  }
+
+  /**
    * GET /api/merchant/store/payment-settings
    */
   static async getPaymentSettings(req, res) {
