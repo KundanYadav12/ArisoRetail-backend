@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const StorefrontMerchantController = require('../controllers/storefront_merchant_controller');
 const { authenticateToken, authorizeRoles } = require('../middlewares/auth_middleware');
+const upload = require('../middlewares/upload_middleware');
 
 // Merchant staff authentication
 router.use(authenticateToken);
@@ -10,6 +11,7 @@ router.use(authorizeRoles('admin', 'manager', 'owner', 'super_admin', 'superadmi
 // Store profile & delivery settings
 router.get('/settings', StorefrontMerchantController.getSettings);
 router.put('/settings', StorefrontMerchantController.updateSettings);
+router.post('/upload-banner', upload.single('banner'), upload.optimize, StorefrontMerchantController.uploadBanner);
 
 // Payment configuration
 router.get('/payment-settings', StorefrontMerchantController.getPaymentSettings);

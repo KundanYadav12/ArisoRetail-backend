@@ -48,7 +48,7 @@ class StorefrontRepository {
       SELECT 
         r.id, r.name, r.domain, r.subdomain, r.logo_url, r.address, r.phone, r.email,
         r.gst_number, r.online_store_enabled, r.store_tagline, r.store_banner_url,
-        r.store_theme_color, r.store_about, r.store_announcement, r.delivery_enabled,
+        r.store_banner_mobile_url, r.store_theme_color, r.store_theme_style, r.store_about, r.store_announcement, r.delivery_enabled,
         r.pickup_enabled, r.min_order_value, r.delivery_charge, r.free_delivery_threshold,
         r.estimated_delivery_time, r.delivery_instructions, r.store_contact_email,
         r.store_contact_phone, r.store_contact_whatsapp, r.store_qr_code_url,
@@ -115,7 +115,9 @@ class StorefrontRepository {
       online_store_enabled: Boolean(store.online_store_enabled),
       store_tagline: store.store_tagline || 'Shop Quality Products Online',
       store_banner_url: store.store_banner_url,
+      store_banner_mobile_url: store.store_banner_mobile_url,
       store_theme_color: store.store_theme_color || '#ea580c',
+      store_theme_style: store.store_theme_style || 'gradient-slate',
       store_about: store.store_about,
       store_announcement: store.store_announcement,
       delivery_enabled: store.delivery_enabled !== 0,
@@ -862,7 +864,7 @@ class StorefrontRepository {
     const [rows] = await pool.execute(`
       SELECT 
         id, name, subdomain, domain, logo_url, online_store_enabled,
-        store_tagline, store_banner_url, store_theme_color, store_about,
+        store_tagline, store_banner_url, store_banner_mobile_url, store_theme_color, store_theme_style, store_about,
         store_announcement, delivery_enabled, pickup_enabled, min_order_value,
         delivery_charge, free_delivery_threshold, estimated_delivery_time,
         delivery_instructions, store_contact_email, store_contact_phone,
@@ -889,7 +891,7 @@ class StorefrontRepository {
 
   static async updateMerchantStoreSettings(restaurantId, settings) {
     const fields = [
-      'store_tagline', 'store_banner_url', 'store_theme_color', 'store_about',
+      'store_tagline', 'store_banner_url', 'store_banner_mobile_url', 'store_theme_color', 'store_theme_style', 'store_about',
       'store_announcement', 'delivery_enabled', 'pickup_enabled', 'min_order_value',
       'delivery_charge', 'free_delivery_threshold', 'estimated_delivery_time',
       'delivery_instructions', 'store_contact_email', 'store_contact_phone',
