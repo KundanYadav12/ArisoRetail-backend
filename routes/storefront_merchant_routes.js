@@ -11,7 +11,7 @@ router.use(authorizeRoles('admin', 'manager', 'owner', 'super_admin', 'superadmi
 // Store profile & delivery settings
 router.get('/settings', StorefrontMerchantController.getSettings);
 router.put('/settings', StorefrontMerchantController.updateSettings);
-router.post('/upload-banner', upload.single('banner'), upload.optimize, StorefrontMerchantController.uploadBanner);
+router.post('/upload-banner', upload.single('banner'), upload.optimizeAttachment, StorefrontMerchantController.uploadBanner);
 
 // Payment configuration
 router.get('/payment-settings', StorefrontMerchantController.getPaymentSettings);
