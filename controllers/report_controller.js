@@ -16,7 +16,7 @@ const parseAndExpandDates = (queryDateFrom, queryDateTo) => {
   if (!dateFrom) {
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-    const thirtyDaysAgoStr = getLocalDateString(thirtyDaysAgo);
+    const thirtyDaysAgoStr = formatLocalDate(thirtyDaysAgo);
     dateFrom = `${thirtyDaysAgoStr} 00:00:00`;
   } else if (dateFrom.length === 10) {
     dateFrom = `${dateFrom} 00:00:00`;
