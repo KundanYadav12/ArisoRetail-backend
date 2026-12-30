@@ -6,6 +6,7 @@ const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const path = require('path');
 const fs = require('fs');
+const pool = require('./config/db');
 
 const authRoutes = require('./routes/auth_routes');
 const categoryRoutes = require('./routes/category_routes');
@@ -197,13 +198,26 @@ app.get('/api/events', authenticateToken, (req, res) => {
   });
 });
 
-// Health check endpoint
-app.get('/api/health', (req, res) => {
-  res.json({
-    status: 'healthy',
-    timestamp: new Date(),
-    uptime: process.uptime()
-  });
+// Health check endpoint (DB-verified)
+app.get('/api/health', async (req, res) => {
+  try {
+    await pool.query('SELECT 1');
+    return res.status(200).json({
+      status: 'ok',
+      db: 'connected',
+      timestamp: new Date(),
+      uptime: process.uptime()
+    });
+  } catch (err) {
+    console.error('[Health Check Failed]', err.code || err.message);
+    return res.status(503).json({
+      status: 'error',
+      db: 'disconnected',
+      error: err.code || err.message || 'Database unreachable',
+      timestamp: new Date(),
+      uptime: process.uptime()
+    });
+  }
 });
 
 // Error handling middleware
@@ -220,16 +234,23 @@ app.use((err, req, res, next) => {
 
 const runMigrations = require('./migrations/runner');
 
-// Start Server
-app.listen(PORT, '0.0.0.0', async () => {
+// Start Server only after MySQL is ready and migrations succeed
+async function startServer() {
   try {
+    await pool.waitForReady();
     await runMigrations();
   } catch (err) {
-    console.error('[Migration Startup Error]', err.message);
+    console.error('[Startup Fatal Error]', err.message);
+    process.exit(1);
   }
-  console.log(`==================================================`);
-  console.log(`   Ariso Retail POS Backend API Running (LAN & Local)`);
-  console.log(`   Local URL: http://localhost:${PORT}`);
-  console.log(`   Network LAN Binding: http://0.0.0.0:${PORT}`);
-  console.log(`==================================================`);
-});
+
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`==================================================`);
+    console.log(`   Ariso Retail POS Backend API Running (LAN & Local)`);
+    console.log(`   Local URL: http://localhost:${PORT}`);
+    console.log(`   Network LAN Binding: http://0.0.0.0:${PORT}`);
+    console.log(`==================================================`);
+  });
+}
+
+startServer();
