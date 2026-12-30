@@ -687,8 +687,8 @@ class OrderRepository {
 
         // Retrieve full details of the created order
         const [orderRows] = await connection.execute(
-          'SELECT * FROM orders WHERE id = ?',
-          [orderId]
+          'SELECT * FROM orders WHERE id = ? AND restaurant_id = ?',
+          [orderId, restaurantId]
         );
         
         const [itemRows] = await connection.execute(
